@@ -1,0 +1,29 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        if: ${{ vars.DEPLOY_HOST != '' }}
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          username: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /srv/clariscribe
+            git pull --rebase
+            docker compose pull
+            docker compose up -d --build
+            docker compose exec -T api alembic upgrade head
+      - name: Skipped (no DEPLOY_HOST configured)
+        if: ${{ vars.DEPLOY_HOST == '' }}
+        run: echo "Configure repo vars DEPLOY_HOST / DEPLOY_USER and secret DEPLOY_SSH_KEY to enable."
