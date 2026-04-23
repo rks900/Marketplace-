@@ -43,3 +43,4 @@ prometheus-data/
 *.pem
 *.key
 !.env.example
+apps/worker/celerybeat-schedule
