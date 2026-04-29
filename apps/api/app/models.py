@@ -39,6 +39,7 @@ class Subscription(SQLModel, table=True):
 
 
 class UsageEvent(SQLModel, table=True):
+    __tablename__ = "usage_event"
     id: int | None = Field(default=None, primary_key=True)
     organization_id: int = Field(foreign_key="organization.id", index=True)
     user_id: int | None = Field(default=None, foreign_key="user.id")
@@ -64,6 +65,7 @@ class Note(SQLModel, table=True):
 
 
 class EmailLog(SQLModel, table=True):
+    __tablename__ = "email_log"
     id: int | None = Field(default=None, primary_key=True)
     user_id: int | None = Field(default=None, foreign_key="user.id")
     template: str
